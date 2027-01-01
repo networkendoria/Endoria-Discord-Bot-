@@ -75,7 +75,37 @@ const commands = [
     .addStringOption(o => o.setName("tur").setDescription("Kanal türü").setRequired(true).addChoices({name:"Karşılama",value:"welcome"},{name:"Log",value:"log"}))
     .addChannelOption(o => o.setName("kanal").setDescription("Kanal").setRequired(true).addChannelTypes(ChannelType.GuildText)),
   new SlashCommandBuilder().setName("ticket-panel").setDescription("Bu kanala destek talebi paneli gönderir.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder().setName("site").setDescription("Endoria Network web sitesini gösterir."),
+  new SlashCommandBuilder().setName("kanal-olustur").setDescription("Yeni metin kanalı oluşturur.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addStringOption(o => o.setName("isim").setDescription("Kanal adı").setRequired(true).setMaxLength(90)),
+  new SlashCommandBuilder().setName("kanal-sil").setDescription("Bir kanalı siler.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addChannelOption(o => o.setName("kanal").setDescription("Silinecek kanal").setRequired(true)),
+  new SlashCommandBuilder().setName("rol-olustur").setDescription("Yeni rol oluşturur.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addStringOption(o => o.setName("isim").setDescription("Rol adı").setRequired(true).setMaxLength(90)),
+  new SlashCommandBuilder().setName("rol-ver").setDescription("Bir üyeye rol verir.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
+    .addUserOption(o => o.setName("uye").setDescription("Üye").setRequired(true))
+    .addRoleOption(o => o.setName("rol").setDescription("Verilecek rol").setRequired(true)),
+  new SlashCommandBuilder().setName("rol-al").setDescription("Bir üyeden rol alır.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
+    .addUserOption(o => o.setName("uye").setDescription("Üye").setRequired(true))
+    .addRoleOption(o => o.setName("rol").setDescription("Alınacak rol").setRequired(true)),
+  new SlashCommandBuilder().setName("temizle").setDescription("Kanaldaki son mesajları topluca siler.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+    .addIntegerOption(o => o.setName("adet").setDescription("1-100 arası mesaj").setRequired(true).setMinValue(1).setMaxValue(100)),
+  new SlashCommandBuilder().setName("kilitle").setDescription("Mevcut kanalı üyelerin mesajlarına kapatır.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
+  new SlashCommandBuilder().setName("kilit-ac").setDescription("Mevcut kanalda mesaj göndermeyi açar.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
+  new SlashCommandBuilder().setName("duyuru").setDescription("Seçilen kanala duyuru gönderir.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addChannelOption(o => o.setName("kanal").setDescription("Duyuru kanalı").setRequired(true).addChannelTypes(ChannelType.GuildText))
+    .addStringOption(o => o.setName("baslik").setDescription("Duyuru başlığı").setRequired(true).setMaxLength(200))
+    .addStringOption(o => o.setName("metin").setDescription("Duyuru metni").setRequired(true).setMaxLength(3500))
 ].map(c => c.toJSON());
 
 async function deployCommands() {
@@ -85,11 +115,35 @@ async function deployCommands() {
 }
 
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
   partials: [Partials.GuildMember]
 });
 
 client.once("ready", () => console.log(`Endoria bot aktif: ${client.user.tag}`));
+
+const greetingCooldown = new Map();
+const normalizeText = value => value.toLocaleLowerCase("tr-TR")
+  .replace(/[.,!?;:()[\]{}*_~`"'’]/g, " ").replace(/\\s+/g, " ").trim();
+client.on("messageCreate", async message => {
+  if (!message.guild || message.author.bot || !message.content) return;
+  const text = normalizeText(message.content);
+  if (!text || text.length > 180) return;
+  const now = Date.now();
+  if (now - (greetingCooldown.get(message.author.id) || 0) < 7000) return;
+  let reply = null;
+  if (/^(sa|s a|selam|selamlar|selamun aleykum|selamün aleyküm|selamünaleyküm)$/.test(text))
+    reply = /^(sa|s a)$/.test(text) ? "Aleyküm selam! Hoş geldin. 👋" : "Ve aleyküm selam! Hoş geldin. 👋";
+  else if (/^(iyi geceler|hayırlı geceler)$/.test(text)) reply = "Sana da iyi geceler, güzel bir gece olsun. 🌙";
+  else if (/^(günaydın|gunaydin)$/.test(text)) reply = "Günaydın! Güzel bir gün geçirmeni dileriz. ☀️";
+  else if (/^(iyi akşamlar|iyi aksamlar)$/.test(text)) reply = "İyi akşamlar! ✨";
+  else if (/^(iyi günler|iyi gunler)$/.test(text)) reply = "Sana da iyi günler! 👋";
+  else if (/^(naber|ne haber|nasılsın|nasilsin)$/.test(text)) reply = "İyidir, teşekkürler! Sen nasılsın? 💜";
+  else if (/^(hoş bulduk|hos bulduk)$/.test(text)) reply = "Hoş geldin, Endoria'da iyi eğlenceler! 💜";
+  if (reply) {
+    greetingCooldown.set(message.author.id, now);
+    await message.reply({ content: reply, allowedMentions: { repliedUser: false } }).catch(() => {});
+  }
+});
 
 client.on("guildMemberAdd", member => {
   const channelId = guildData(member.guild.id).welcomeChannel;
@@ -130,6 +184,43 @@ client.on("interactionCreate", async interaction => {
         .setDescription("**Genel**\n/yardim · /ping · /profil · /sunucu · /rapor\n\n**Yetkili**\n/uyar · /uyarilar · /timeout · /kick · /ban · /ayar-kanal\n\n**Destek**\n/ticket-panel");
       return interaction.reply({ embeds: [e], ephemeral: true });
     }
+    if (commandName === "site") return interaction.reply({ content: "🌐 **Endoria Network**\nhttps://networkendoria.github.io/Endoria-Network/" });
+    if (commandName === "kanal-olustur") {
+      const name = interaction.options.getString("isim").toLowerCase().replace(/[^a-z0-9ğüşöçıİ-]/gi, "-").replace(/-+/g, "-").slice(0, 90);
+      const channel = await guild.channels.create({ name, type: ChannelType.GuildText, reason: `Kanalı oluşturan: ${interaction.user.tag}` });
+      return interaction.reply({ content: `✅ Kanal oluşturuldu: ${channel}`, ephemeral: true });
+    }
+    if (commandName === "kanal-sil") {
+      const channel = interaction.options.getChannel("kanal");
+      await channel.delete(`Kanalı silen: ${interaction.user.tag}`);
+      return interaction.reply({ content: "✅ Kanal silindi.", ephemeral: true });
+    }
+    if (commandName === "rol-olustur") {
+      const role = await guild.roles.create({ name: interaction.options.getString("isim"), reason: `Oluşturan: ${interaction.user.tag}` });
+      return interaction.reply({ content: `✅ Rol oluşturuldu: <@&${role.id}>`, ephemeral: true });
+    }
+    if (commandName === "rol-ver" || commandName === "rol-al") {
+      const user = interaction.options.getUser("uye"), role = interaction.options.getRole("rol");
+      const target = await guild.members.fetch(user.id);
+      if (role.managed || role.position >= guild.members.me.roles.highest.position) return interaction.reply({ content: "Bu rol botun rol hiyerarşisinin üstünde veya entegrasyon tarafından yönetiliyor.", ephemeral: true });
+      if (commandName === "rol-ver") await target.roles.add(role); else await target.roles.remove(role);
+      return interaction.reply({ content: `✅ ${role.name} rolü ${user.tag} üyesi için güncellendi.`, ephemeral: true });
+    }
+    if (commandName === "temizle") {
+      const amount = interaction.options.getInteger("adet");
+      const deleted = await interaction.channel.bulkDelete(amount, true);
+      return interaction.reply({ content: `🧹 ${deleted.size} mesaj silindi. Discord 14 günden eski mesajları toplu silemez.`, ephemeral: true });
+    }
+    if (commandName === "kilitle" || commandName === "kilit-ac") {
+      await interaction.channel.permissionOverwrites.edit(guild.roles.everyone, { SendMessages: commandName === "kilit-ac" });
+      return interaction.reply({ content: commandName === "kilitle" ? "🔒 Kanal kilitlendi." : "🔓 Kanalın mesaj izni açıldı." });
+    }
+    if (commandName === "duyuru") {
+      const channel = interaction.options.getChannel("kanal");
+      const embed = new EmbedBuilder().setColor(0x8b5cf6).setTitle(interaction.options.getString("baslik")).setDescription(interaction.options.getString("metin")).setFooter({ text: "Endoria Network • Resmî Duyuru" }).setTimestamp();
+      await channel.send({ embeds: [embed] });
+      return interaction.reply({ content: `✅ Duyuru ${channel} kanalına gönderildi.`, ephemeral: true });
+    }
     if (commandName === "ping") return interaction.reply(`🏓 Pong! ${client.ws.ping} ms`);
     if (commandName === "profil") {
       const user = interaction.options.getUser("uye") || interaction.user;
@@ -140,7 +231,7 @@ client.on("interactionCreate", async interaction => {
     }
     if (commandName === "sunucu") {
       const g = guildData(guild.id);
-      if (!g.minecraftHost) return interaction.reply({ content: "Minecraft adresi ayarlanmamış. MINECRAFT_HOST değişkenini gir.", ephemeral: true });
+      if (!g.minecraftHost || /^BURAYA_|^YOUR_|example\\./i.test(g.minecraftHost)) return interaction.reply({ embeds: [new EmbedBuilder().setColor(0x8b5cf6).setTitle("Endoria Minecraft").setDescription("🌌 Minecraft sunucumuzun adresi **yakında açıklanacak**. Duyurular için Discord sunucumuzu takipte kal!")] });
       const url = `https://api.mcsrvstat.us/3/${encodeURIComponent(g.minecraftHost)}:${g.minecraftPort}`;
       const response = await fetch(url);
       const s = await response.json();
