@@ -1,43 +1,48 @@
 # Endoria Network Discord Bot
 
-Endoria Network için Discord.js v14 tabanlı bot.
+Endoria Network için Discord.js v14 tabanlı Türkçe yönetim ve topluluk botu.
 
 ## Özellikler
-- Slash komutları: `/yardim`, `/ping`, `/profil`, `/sunucu`, `/rapor`
-- Yetkili komutları: `/uyar`, `/uyarılar`, `/timeout`, `/kick`, `/ban`
-- Karşılama ve log kanalı ayarı: `/ayar-kanal`
-- Butonlu destek talebi paneli: `/ticket-panel`
-- JSON dosyasında uyarı ve rapor kayıtları
-- Minecraft sunucu durumu (mcsrvstat.us)
+- Genel: `/yardim`, `/ping`, `/profil`, `/sunucu`, `/site`, `/rapor`
+- Selamlaşma: `sa`, `selam`, `selamün aleyküm`, `günaydın`, `iyi akşamlar`, `iyi geceler`, `naber` ve benzeri kısa mesajlara Türkçe yanıt.
+- Moderasyon: `/uyar`, `/uyarilar`, `/timeout`, `/kick`, `/ban`, `/temizle`
+- Sunucu yönetimi: `/kanal-olustur`, `/kanal-sil`, `/rol-olustur`, `/rol-ver`, `/rol-al`, `/kilitle`, `/kilit-ac`, `/duyuru`
+- Karşılama ve log kanalı: `/ayar-kanal`
+- Butonlu destek paneli: `/ticket-panel`
+- JSON dosyasında uyarı ve rapor kayıtları.
+- Minecraft IP'si henüz tanımlı değilse `/sunucu` adres istemek yerine **“Yakında açıklanacak”** duyurusu gösterir.
+- `/site` Endoria Network web sitesine yönlendirir.
 
 ## Kurulum
 1. Node.js 20 veya üstünü kur.
 2. Depoyu klonla ve `npm install` çalıştır.
 3. `.env.example` dosyasını `.env` olarak kopyala.
 4. `DISCORD_TOKEN`, `CLIENT_ID`, `GUILD_ID` alanlarını doldur.
-5. `npm start` çalıştır.
-
-Bot komutları açılışta belirtilen sunucuya otomatik kaydeder.
+5. `npm start` çalıştır. Komutlar açılışta Discord sunucusuna kaydedilir.
 
 ## Discord Developer Portal
-Bot sekmesinden **Server Members Intent** etkinleştir. Token'ı kimseyle paylaşma ve GitHub'a yükleme.
+**Bot > Privileged Gateway Intents** bölümünde:
+- **Server Members Intent**: karşılama ve üye olayları için açık.
+- **Message Content Intent**: selamlaşma otomatik yanıtları için açık.
 
-## Bot izinleri
-View Channels, Send Messages, Embed Links, Read Message History, Manage Channels, Manage Messages, Moderate Members, Kick Members, Ban Members.
+Bu iki ayar Developer Portal'da açılmadan ilgili mesaj olayları çalışmaz. Kodda intent istemek tek başına yeterli değildir.
 
-Bot rolünü işlem yapacağı rollerin üstüne taşı. Sunucu sahibi ve bot rolünden yüksek roller üzerinde moderasyon yapamaz.
+## Bot izinleri ve tam yönetim
+Bot rolüne Discord sunucusunda **Administrator (Yönetici)** izni verilecekse bot sunucudaki kanallar, roller, mesajlar ve moderasyon işlemlerinde geniş yetkiye sahip olur. Bu izin çok güçlüdür: token'ı gizli tut, botu yalnızca kendi güvendiğin sunucuda kullan ve bot rolünü gereksiz yere başka botların/entegrasyonların üstüne taşıma. Administrator izni verilmezse aşağıdaki komutlar kendi Discord izinlerine göre çalışır.
 
-## Karşılama ve log
-`/ayar-kanal tür:Karşılama kanal:#hos-geldin`
-`/ayar-kanal tür:Log kanal:#bot-log`
+Bot rolü, yöneteceği rollerin üzerinde olmalıdır. Discord rol hiyerarşisi nedeniyle sunucu sahibinin veya bot rolünden yüksek konumdaki rollerin yönetimi mümkün değildir.
 
-## Ticket
-`/ticket-panel` komutunu destek panelinin durmasını istediğin kanalda çalıştır. İsteğe bağlı olarak `data/database.json` içinde sunucuya ait `ticketCategory` alanı kategori ID'siyle doldurulabilir.
+## Komutlar
+- `/ayar-kanal tur:Karşılama kanal:#hos-geldin`
+- `/ayar-kanal tur:Log kanal:#bot-log`
+- `/ticket-panel`: destek panelini mevcut kanala yollar.
+- `/site`: web sitesi bağlantısı.
+- `/sunucu`: Minecraft durumu; adres henüz yoksa “Yakında açıklanacak” gösterir.
 
 ## Hosting
-Botun sürekli çalışması için Node.js worker ve kalıcı disk sağlayan bir hosting kullan. `data/database.json` dosyası yeniden başlatmalarda korunmalıdır. GitHub Actions botu 7/24 çalıştırmaz.
+GitHub Actions, botu 7/24 çalıştırmak için tasarlanmamıştır; manuel workflow çalıştırması belirli bir süre sonra sona erer. Sürekli çalışma için kalıcı disk destekli bir Node.js worker gerekir. `data/database.json` dosyası yeniden başlatmalarda korunmalıdır.
 
 ## Güvenlik
-- `.env` dosyasını asla commit etme.
-- Token sızarsa Discord Developer Portal üzerinden yenile.
+- `.env` dosyasını ve bot token'ını asla GitHub'a yükleme veya kimseyle paylaşma.
+- Token sızarsa Discord Developer Portal'dan yenile.
 - Gerçek sunucuda kullanmadan önce test sunucusunda komutları dene.
