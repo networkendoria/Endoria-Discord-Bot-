@@ -123,7 +123,7 @@ client.once("ready", () => console.log(`Endoria bot aktif: ${client.user.tag}`))
 
 const greetingCooldown = new Map();
 const normalizeText = value => value.toLocaleLowerCase("tr-TR")
-  .replace(/[.,!?;:()[\]{}*_~`"'’]/g, " ").replace(/\\s+/g, " ").trim();
+  .replace(/[.,!?;:(){}*_~"'’]/g, " ").replace(/\s+/g, " ").trim();
 client.on("messageCreate", async message => {
   if (!message.guild || message.author.bot || !message.content) return;
   const text = normalizeText(message.content);
