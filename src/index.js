@@ -184,7 +184,7 @@ client.on("interactionCreate", async interaction => {
         .setDescription("**Genel**\n/yardim · /ping · /profil · /sunucu · /rapor\n\n**Yetkili**\n/uyar · /uyarilar · /timeout · /kick · /ban · /ayar-kanal\n\n**Sunucu yönetimi**\n/kanal-olustur · /kanal-sil · /rol-olustur · /rol-ver · /rol-al · /temizle · /kilitle · /kilit-ac · /duyuru\n\n**Web**\n/site\n\n**Destek**\n/ticket-panel");
       return interaction.reply({ embeds: [e], ephemeral: true });
     }
-    if (commandName === "site") return interaction.reply({ content: "🌐 **Endoria Network**\nhttps://networkendoria.github.io/Endoria-Network/" });
+    if (commandName === "site") return interaction.reply({ content: "🌐 **Endoria Network**\nhttps://endorianw.blokhan.com/" });
     if (commandName === "kanal-olustur") {
       const name = interaction.options.getString("isim").toLowerCase().replace(/[^a-z0-9ğüşöçıİ-]/gi, "-").replace(/-+/g, "-").slice(0, 90);
       const channel = await guild.channels.create({ name, type: ChannelType.GuildText, reason: `Kanalı oluşturan: ${interaction.user.tag}` });
