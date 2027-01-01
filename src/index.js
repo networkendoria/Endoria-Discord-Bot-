@@ -181,7 +181,7 @@ client.on("interactionCreate", async interaction => {
   try {
     if (commandName === "yardim") {
       const e = new EmbedBuilder().setColor(0x8b5cf6).setTitle("Endoria Network | Komutlar")
-        .setDescription("**Genel**\n/yardim · /ping · /profil · /sunucu · /rapor\n\n**Yetkili**\n/uyar · /uyarilar · /timeout · /kick · /ban · /ayar-kanal\n\n**Destek**\n/ticket-panel");
+        .setDescription("**Genel**\n/yardim · /ping · /profil · /sunucu · /rapor\n\n**Yetkili**\n/uyar · /uyarilar · /timeout · /kick · /ban · /ayar-kanal\n\n**Sunucu yönetimi**\n/kanal-olustur · /kanal-sil · /rol-olustur · /rol-ver · /rol-al · /temizle · /kilitle · /kilit-ac · /duyuru\n\n**Web**\n/site\n\n**Destek**\n/ticket-panel");
       return interaction.reply({ embeds: [e], ephemeral: true });
     }
     if (commandName === "site") return interaction.reply({ content: "🌐 **Endoria Network**\nhttps://networkendoria.github.io/Endoria-Network/" });
