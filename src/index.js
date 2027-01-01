@@ -45,34 +45,34 @@ const commands = [
   new SlashCommandBuilder().setName("yardim").setDescription("Bot komutlarını gösterir."),
   new SlashCommandBuilder().setName("ping").setDescription("Bot gecikmesini gösterir."),
   new SlashCommandBuilder().setName("profil").setDescription("Discord profil bilgilerini gösterir.")
-    .addUserOption(o => o.setName("üye").setDescription("Bilgileri gösterilecek üye")),
+    .addUserOption(o => o.setName("uye").setDescription("Bilgileri gösterilecek üye")),
   new SlashCommandBuilder().setName("sunucu").setDescription("Endoria Minecraft sunucusunun durumunu gösterir."),
   new SlashCommandBuilder().setName("rapor").setDescription("Bir üyeyi yetkililere raporlar.")
-    .addUserOption(o => o.setName("üye").setDescription("Raporlanacak üye").setRequired(true))
+    .addUserOption(o => o.setName("uye").setDescription("Raporlanacak üye").setRequired(true))
     .addStringOption(o => o.setName("sebep").setDescription("Rapor sebebi").setRequired(true).setMaxLength(500)),
   new SlashCommandBuilder().setName("uyar").setDescription("Bir üyeye uyarı verir.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
-    .addUserOption(o => o.setName("üye").setDescription("Uyarılacak üye").setRequired(true))
+    .addUserOption(o => o.setName("uye").setDescription("Uyarılacak üye").setRequired(true))
     .addStringOption(o => o.setName("sebep").setDescription("Uyarı sebebi").setRequired(true)),
-  new SlashCommandBuilder().setName("uyarılar").setDescription("Üyenin uyarı geçmişini gösterir.")
+  new SlashCommandBuilder().setName("uyarilar").setDescription("Üyenin uyarı geçmişini gösterir.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
-    .addUserOption(o => o.setName("üye").setDescription("Kontrol edilecek üye").setRequired(true)),
+    .addUserOption(o => o.setName("uye").setDescription("Kontrol edilecek üye").setRequired(true)),
   new SlashCommandBuilder().setName("timeout").setDescription("Üyeyi geçici olarak susturur.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
-    .addUserOption(o => o.setName("üye").setDescription("Susturulacak üye").setRequired(true))
+    .addUserOption(o => o.setName("uye").setDescription("Susturulacak üye").setRequired(true))
     .addIntegerOption(o => o.setName("dakika").setDescription("Süre (dakika)").setRequired(true).setMinValue(1).setMaxValue(40320))
     .addStringOption(o => o.setName("sebep").setDescription("Sebep")),
   new SlashCommandBuilder().setName("kick").setDescription("Üyeyi sunucudan atar.")
     .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers)
-    .addUserOption(o => o.setName("üye").setDescription("Atılacak üye").setRequired(true))
+    .addUserOption(o => o.setName("uye").setDescription("Atılacak üye").setRequired(true))
     .addStringOption(o => o.setName("sebep").setDescription("Sebep")),
   new SlashCommandBuilder().setName("ban").setDescription("Üyeyi sunucudan yasaklar.")
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
-    .addUserOption(o => o.setName("üye").setDescription("Yasaklanacak üye").setRequired(true))
+    .addUserOption(o => o.setName("uye").setDescription("Yasaklanacak üye").setRequired(true))
     .addStringOption(o => o.setName("sebep").setDescription("Sebep")),
   new SlashCommandBuilder().setName("ayar-kanal").setDescription("Karşılama veya log kanalını ayarlar.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addStringOption(o => o.setName("tür").setDescription("Kanal türü").setRequired(true).addChoices({name:"Karşılama",value:"welcome"},{name:"Log",value:"log"}))
+    .addStringOption(o => o.setName("tur").setDescription("Kanal türü").setRequired(true).addChoices({name:"Karşılama",value:"welcome"},{name:"Log",value:"log"}))
     .addChannelOption(o => o.setName("kanal").setDescription("Kanal").setRequired(true).addChannelTypes(ChannelType.GuildText)),
   new SlashCommandBuilder().setName("ticket-panel").setDescription("Bu kanala destek talebi paneli gönderir.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
@@ -127,12 +127,12 @@ client.on("interactionCreate", async interaction => {
   try {
     if (commandName === "yardim") {
       const e = new EmbedBuilder().setColor(0x8b5cf6).setTitle("Endoria Network | Komutlar")
-        .setDescription("**Genel**\n/yardim · /ping · /profil · /sunucu · /rapor\n\n**Yetkili**\n/uyar · /uyarılar · /timeout · /kick · /ban · /ayar-kanal\n\n**Destek**\n/ticket-panel");
+        .setDescription("**Genel**\n/yardim · /ping · /profil · /sunucu · /rapor\n\n**Yetkili**\n/uyar · /uyarilar · /timeout · /kick · /ban · /ayar-kanal\n\n**Destek**\n/ticket-panel");
       return interaction.reply({ embeds: [e], ephemeral: true });
     }
     if (commandName === "ping") return interaction.reply(`🏓 Pong! ${client.ws.ping} ms`);
     if (commandName === "profil") {
-      const user = interaction.options.getUser("üye") || interaction.user;
+      const user = interaction.options.getUser("uye") || interaction.user;
       const m = await guild.members.fetch(user.id).catch(() => null);
       const e = new EmbedBuilder().setColor(0x8b5cf6).setTitle(user.tag).setThumbnail(user.displayAvatarURL())
         .addFields({name:"Kullanıcı ID",value:user.id},{name:"Hesap oluşturma",value:`<t:${Math.floor(user.createdTimestamp/1000)}:R>`},{name:"Sunucuya katılma",value:m?.joinedTimestamp ? `<t:${Math.floor(m.joinedTimestamp/1000)}:R>` : "Bilinmiyor"});
@@ -147,14 +147,14 @@ client.on("interactionCreate", async interaction => {
       return interaction.reply({ embeds: [new EmbedBuilder().setColor(s.online ? 0x22c55e : 0xef4444).setTitle("Endoria Minecraft Durumu").setDescription(s.online ? "🟢 Sunucu çevrimiçi" : "🔴 Sunucu çevrimdışı").addFields({name:"Adres",value:`${g.minecraftHost}:${g.minecraftPort}`},{name:"Oyuncular",value:s.online ? `${s.players?.online ?? 0}/${s.players?.max ?? "?"}` : "0"})] });
     }
     if (commandName === "rapor") {
-      const target = interaction.options.getUser("üye");
+      const target = interaction.options.getUser("uye");
       const reason = interaction.options.getString("sebep");
       db.reports.push({ guildId: guild.id, userId: target.id, reporterId: interaction.user.id, reason, at: Date.now() }); save();
       log(guild, `🚨 Rapor: <@${target.id}> · Bildiren: <@${interaction.user.id}> · Sebep: ${reason}`);
       return interaction.reply({ content: "Raporun yetkililere iletildi. Teşekkürler.", ephemeral: true });
     }
     if (commandName === "ayar-kanal") {
-      const type = interaction.options.getString("tür");
+      const type = interaction.options.getString("tur");
       const channel = interaction.options.getChannel("kanal");
       const g = guildData(guild.id);
       if (type === "welcome") g.welcomeChannel = channel.id; else g.logChannel = channel.id;
@@ -164,14 +164,14 @@ client.on("interactionCreate", async interaction => {
     if (commandName === "ticket-panel") {
       return interaction.reply({ embeds: [new EmbedBuilder().setColor(0x8b5cf6).setTitle("Endoria Destek Merkezi").setDescription("Destek ekibine ulaşmak için aşağıdaki butona basarak özel bir talep kanalı açabilirsin.")], components: [{ type: 1, components: [{ type: 2, style: 1, label: "Destek Talebi Oluştur", custom_id: "endoria_ticket_create" }] }] });
     }
-    if (["uyar","uyarılar","timeout","kick","ban"].includes(commandName)) {
+    if (["uyar","uyarilar","timeout","kick","ban"].includes(commandName)) {
       if (!isStaff(member)) return interaction.reply({ content: "Bu komut için yetkin yok.", ephemeral: true });
-      const target = interaction.options.getUser("üye");
+      const target = interaction.options.getUser("uye");
       const targetMember = await guild.members.fetch(target.id).catch(() => null);
       if (!targetMember) return interaction.reply({ content: "Üye bulunamadı.", ephemeral: true });
       const g = guildData(guild.id);
       g.warnings[target.id] ??= [];
-      if (commandName === "uyarılar") return interaction.reply({ content: g.warnings[target.id].length ? g.warnings[target.id].map((w,i) => `${i+1}. ${w.reason} — <@!${w.staffId}>`).join("\n") : "Bu üyenin kaydı yok.", ephemeral: true });
+      if (commandName === "uyarilar") return interaction.reply({ content: g.warnings[target.id].length ? g.warnings[target.id].map((w,i) => `${i+1}. ${w.reason} — <@!${w.staffId}>`).join("\n") : "Bu üyenin kaydı yok.", ephemeral: true });
       const reason = interaction.options.getString("sebep") || "Sebep belirtilmedi";
       if (commandName === "uyar") {
         g.warnings[target.id].push({ reason, staffId: interaction.user.id, at: Date.now() }); save();
